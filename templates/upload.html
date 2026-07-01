@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Upload Notes</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item active"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+        <div class="sidebar-sticky-footer"></div>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting">Upload Library Notes</h1>
+            </div>
+            <div class="header-desk-accessories">
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark Desk">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="workspace-content animate-slide">
+
+            <div class="upload-split-layout">
+                <!-- Left Control: File Drop and settings -->
+                <div class="upload-control-panel paper-item">
+                    <h2 class="font-handwriting"><i class="fa-solid fa-circle-arrow-up"></i> Drop study file here</h2>
+
+                    <form id="upload-form" class="drop-zone-form">
+                        <div class="drop-zone" id="file-drop-area">
+                            <i class="fa-solid fa-file-pdf icon-pdf-file color-pink"></i>
+                            <i class="fa-solid fa-file-word icon-docx-file color-blue"></i>
+                            <i class="fa-solid fa-file-image icon-img-file color-yellow"></i>
+                            <p class="drop-instruction">Drag & drop your files here, or <span
+                                    class="browse-link">browse</span></p>
+                            <span class="supported-formats-lbl">Supports PDF, DOCX, TXT, PNG, JPG, JPEG</span>
+                            <input type="file" id="file-input" name="file"
+                                accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp" class="hidden">
+                        </div>
+
+                        <!-- Folder Selection -->
+                        <div class="form-group-desk">
+                            <label for="upload-folder-select"><i class="fa-solid fa-turn-down-right"></i> Choose
+                                Folder</label>
+                            <select id="upload-folder-select" class="select-accessory">
+                                <option value="-1">General (Uncategorized)</option>
+                                <!-- Folders via AJAX -->
+                            </select>
+                        </div>
+
+                        <!-- Manual Typing Area Toggle -->
+                        <div class="typing-toggle-header">
+                            <span>or write/paste paragraph directly instead:</span>
+                        </div>
+
+                        <div class="text-typed-box">
+                            <input type="text" id="typed-title" class="input-accessory"
+                                placeholder="Title of your study notes...">
+                            <textarea id="typed-text" class="textarea-accessory"
+                                placeholder="Paste or type notes detail sheets here..." rows="8"></textarea>
+                        </div>
+
+                        <!-- Submit Options -->
+                        <button type="submit" class="btn btn-primary btn-full-width btn-desk-card"
+                            id="submit-upload-btn">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Process & Save Notes
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Control: Extracted text previewer -->
+                <div class="preview-notebook-panel paper-item">
+                    <span class="notebook-torn-top"></span>
+                    <div class="notebook-ruled-container">
+                        <div class="preview-notebook-heading font-handwriting">
+                            <span>Extracted Text Preview</span>
+                        </div>
+                        <div class="preview-lines" id="text-preview-bin">
+                            <p class="watermark-prompt font-handwriting">Upload a file or type text to view extracted
+                                details here before processing summaries...</p>
+                        </div>
+
+                        <!-- Processing Indicator Overlay -->
+                        <div class="processing-loader-overlay hidden" id="processing-spinner">
+                            <div class="loader-desk-cup">
+                                <div class="steam"></div>
+                                <div class="cup"><i class="fa-solid fa-mug-hot"></i></div>
+                            </div>
+                            <h4 class="font-handwriting">Analyzing notes and parsing structures...</h4>
+                            <p>This may take a moment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast Notification Widget -->
+    <div class="toast-notification hidden" id="toast-win">
+        <span id="toast-msg">Success! Note parsed.</span>
+    </div>
+
+    <script>
+        // Sync active local theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // API Indicator
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(settings => {
+                const apiDot = document.getElementById('api-status-dot');
+                if (settings.api_key && settings.api_key.trim() !== '') {
+                    apiDot.className = "status-indicator active";
+                } else {
+                    apiDot.className = "status-indicator inactive";
+                }
+            });
+
+        // Load folders into select options
+        fetch('/api/folders')
+            .then(res => res.json())
+            .then(folders => {
+                const select = document.getElementById('upload-folder-select');
+                folders.forEach(f => {
+                    const opt = document.createElement('option');
+                    opt.value = f.id;
+                    opt.innerText = f.name;
+                    select.appendChild(opt);
+                });
+            });
+
+        // File Selection Triggers
+        const dropArea = document.getElementById('file-drop-area');
+        const fileInput = document.getElementById('file-input');
+
+        dropArea.addEventListener('click', () => fileInput.click());
+
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('active');
+        });
+
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('active');
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('active');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast-win');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.innerText = msg;
+            toast.className = isError ? "toast-notification error-toast" : "toast-notification";
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        let currentlyExtractedText = "";
+        let originalFileName = "";
+
+        function handleFileSelect() {
+            if (fileInput.files.length === 0) return;
+            const file = fileInput.files[0];
+            originalFileName = file.name;
+
+            // Validate size (max 24MB)
+            if (file.size > 24 * 1024 * 1024) {
+                showToast("File is too large! Maximum limit is 24MB.", true);
+                fileInput.value = "";
+                return;
+            }
+
+            // Highlight drop zone details
+            dropArea.querySelector('.drop-instruction').innerHTML = `Selected: <strong>${file.name}</strong>`;
+
+            // Initiate immediate text extraction preview
+            const spinner = document.getElementById('processing-spinner');
+            spinner.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            })
+                .then(res => res.json())
+                .then(data => {
+                    spinner.classList.add('hidden');
+                    if (data.error) {
+                        showToast(data.error, true);
+                        document.getElementById('text-preview-bin').innerHTML = `<p class="error-msg text-center color-pink">Extraction failed: ${data.error}</p>`;
+                    } else {
+                        currentlyExtractedText = data.extracted_text;
+                        const previewBin = document.getElementById('text-preview-bin');
+                        previewBin.innerText = currentlyExtractedText;
+                        showToast(`Succesfully extracted text from ${file.name}`);
+
+                        // Set auto title if typed title is empty
+                        const titleInput = document.getElementById('typed-title');
+                        if (!titleInput.value.trim()) {
+                            // strip extension
+                            const cleanTitle = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                            titleInput.value = cleanTitle;
+                        }
+                    }
+                })
+                .catch(err => {
+                    spinner.classList.add('hidden');
+                    showToast("Server network error during extraction.", true);
+                    console.error(err);
+                });
+        }
+
+        // Handle Main Form submit (Submit notes to generate initial summary and save note)
+        document.getElementById('upload-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const typedTitle = document.getElementById('typed-title').value.trim();
+            const typedText = document.getElementById('typed-text').value.trim();
+            const selectedFolder = document.getElementById('upload-folder-select').value;
+
+            let finalTitle = "";
+            let finalText = "";
+
+            if (typedText) {
+                // User entered text directly
+                finalText = typedText;
+                finalTitle = typedTitle || "Typed Notes Session";
+            } else if (currentlyExtractedText) {
+                // User uploaded a processed file
+                finalText = currentlyExtractedText;
+                finalTitle = typedTitle || originalFileName || "Uploaded File Notes";
+            } else {
+                showToast("Please write notes or drop a document file first!", true);
+                return;
+            }
+
+            // Setup loadings
+            const spinner = document.getElementById('processing-spinner');
+            spinner.classList.remove('hidden');
+
+            // Retrieve default summary length setting
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(settings => {
+                    const len = settings.summary_length || 'medium';
+
+                    // Summarize and save
+                    fetch('/api/summarize', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            text: finalText,
+                            title: finalTitle,
+                            folder_id: parseInt(selectedFolder),
+                            length: len
+                        })
+                    })
+                        .then(res => res.json())
+                        .then(data => {
+                            spinner.classList.add('hidden');
+                            if (data.error) {
+                                showToast(data.error, true);
+                            } else {
+                                showToast("Study notes processed and saved! Redirecting to summary...");
+                                setTimeout(() => {
+                                    window.location.href = `/summary/${data.note_id}`;
+                                }, 1200);
+                            }
+                        })
+                        .catch(err => {
+                            spinner.classList.add('hidden');
+                            showToast("Error processing notes summarizer.", true);
+                            console.error(err);
+                        });
+                });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Desk Settings</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item active"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting">Desk Settings</h1>
+            </div>
+            <div class="header-desk-accessories">
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark Desk">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="workspace-content animate-slide">
+
+            <div class="settings-wooden-plank paper-item">
+                <h2 class="font-handwriting"><i class="fa-solid fa-sliders"></i> Preferences Panel</h2>
+                <p>Customize defaults below. Configurations are preserved in your local data storage.</p>
+
+                <form id="settings-form" class="settings-desk-form">
+
+                    <!-- 1. Gemini API Key -->
+                    <div class="form-group-desk">
+                        <label for="settings-api-key"><i class="fa-solid fa-key"></i> Gemini API Key</label>
+                        <div class="api-key-input-wrapper">
+                            <input type="password" id="settings-api-key" class="input-accessory"
+                                placeholder="Enter AI API Key here...">
+                            <button type="button" class="eye-toggle-btn" id="toggle-key-visibility-btn"
+                                title="Show/Hide Key"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                        <span class="helper-text-details">The API Key is stored safely on your machine. Or configure
+                            standard environment variables on launch.</span>
+                    </div>
+
+                    <div class="settings-inputs-row">
+                        <!-- 2. Select Theme -->
+                        <div class="form-group-desk">
+                            <label for="settings-theme-select"><i class="fa-solid fa-paint-roller"></i> Default Desk
+                                Theme</label>
+                            <select id="settings-theme-select" class="select-accessory">
+                                <option value="light">Cozy Light Desk (Soft Beige)</option>
+                                <option value="dark">Charcoal Modern Dark Desk</option>
+                            </select>
+                        </div>
+
+                        <!-- 3. Font Size default config -->
+                        <div class="form-group-desk">
+                            <label for="settings-font-size"><i class="fa-solid fa-text-height"></i> Notebook Font
+                                Scale</label>
+                            <select id="settings-font-size" class="select-accessory">
+                                <option value="small">Small size (compact lists)</option>
+                                <option value="medium" selected>Standard size (classic notebook)</option>
+                                <option value="large">Large scale (cozy readable pages)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-inputs-row">
+                        <!-- 4. Default Summary Length -->
+                        <div class="form-group-desk">
+                            <label for="settings-summary-length"><i class="fa-solid fa-paragraph"></i> Default Summary
+                                Extent</label>
+                            <select id="settings-summary-length" class="select-accessory">
+                                <option value="short">Quick Bullet Summary</option>
+                                <option value="medium" selected>Standard Study Summary</option>
+                                <option value="detailed">In-Depth Multi-Sheet Guides</option>
+                            </select>
+                        </div>
+
+                        <!-- 5. Default Quiz Timer -->
+                        <div class="form-group-desk">
+                            <label for="settings-quiz-timer"><i class="fa-regular fa-clock"></i> Default Quiz countdown
+                                length</label>
+                            <select id="settings-quiz-timer" class="select-accessory">
+                                <option value="5">5 Minutes</option>
+                                <option value="10" selected>10 Minutes</option>
+                                <option value="15">15 Minutes</option>
+                                <option value="30">30 Minutes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-btn-set text-center mt-30">
+                        <button type="submit" class="btn btn-primary btn-desk-card animate-bounce">
+                            <i class="fa-solid fa-save"></i> Save Settings
+                        </button>
+                        <a href="/dashboard" class="btn btn-secondary btn-desk-card">
+                            <i class="fa-solid fa-rotate-left"></i> Cancel Updates
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification Widget -->
+    <div class="toast-notification hidden" id="toast-win">
+        <span id="toast-msg">Success! Note parsed.</span>
+    </div>
+
+    <script>
+        // Sync active local theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            // update form element
+            document.getElementById('settings-theme-select').value = nextTheme;
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // Show/Hide custom api key text
+        document.getElementById('toggle-key-visibility-btn').addEventListener('click', () => {
+            const pwField = document.getElementById('settings-api-key');
+            const eyeIcon = document.querySelector('#toggle-key-visibility-btn i');
+
+            if (pwField.type === "password") {
+                pwField.type = "text";
+                eyeIcon.className = "fa-solid fa-eye-slash";
+            } else {
+                pwField.type = "password";
+                eyeIcon.className = "fa-solid fa-eye";
+            }
+        });
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast-win');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.innerText = msg;
+            toast.className = isError ? "toast-notification error-toast" : "toast-notification";
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Load configured settings
+        function loadSettings() {
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(settings => {
+                    // Set form controls
+                    document.getElementById('settings-api-key').value = settings.api_key || '';
+                    document.getElementById('settings-theme-select').value = settings.theme || 'light';
+                    document.getElementById('settings-font-size').value = settings.font_size || 'medium';
+                    document.getElementById('settings-summary-length').value = settings.summary_length || 'medium';
+                    document.getElementById('settings-quiz-timer').value = settings.quiz_timer || '10';
+
+                    // Sync API status dot
+                    const apiDot = document.getElementById('api-status-dot');
+                    if (settings.api_key && settings.api_key.trim() !== '') {
+                        apiDot.className = "status-indicator active";
+                    } else {
+                        apiDot.className = "status-indicator inactive";
+                    }
+                });
+        }
+
+        // Form Submit
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const key = document.getElementById('settings-api-key').value.trim();
+            const theme = document.getElementById('settings-theme-select').value;
+            const fontSize = document.getElementById('settings-font-size').value;
+            const summaryLen = document.getElementById('settings-summary-length').value;
+            const timer = document.getElementById('settings-quiz-timer').value;
+
+            // Save key settings locally
+            localStorage.setItem('focus-zone-theme', theme);
+            localStorage.setItem('focus-zone-summary-len', summaryLen);
+            document.body.setAttribute('data-theme', theme);
+
+            // Sync with backend API database
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    api_key: key,
+                    theme: theme,
+                    font_size: fontSize,
+                    summary_length: summaryLen,
+                    quiz_timer: timer
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        showToast("Error saving configurations: " + data.error, true);
+                    } else {
+                        showToast("Desk preferences saved successfully!");
+                        loadSettings();
+                    }
+                })
+                .catch(err => {
+                    showToast("Failed to contact database.", true);
+                    console.error(err);
+                });
+        });
+
+        window.onload = loadSettings;
+    </script>
+</body>
+
+</html>

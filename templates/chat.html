@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - AI Tutor</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Include marked library for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item active"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting">AI Tutor Companion</h1>
+            </div>
+
+            <div class="header-desk-accessories">
+                <!-- Chat Clear / Export actions -->
+                <div class="btn-group-desk hidden" id="chat-actions-group">
+                    <button class="accessory-action-btn" id="btn-clear-chat-history"
+                        title="Clear current session messages"><i class="fa-solid fa-trash-arrow-up"></i> Clear
+                        Chat</button>
+                    <button class="accessory-action-btn" id="btn-export-chat-history"
+                        title="Export this chat as a TXT file"><i class="fa-solid fa-file-export"></i> Export
+                        Chat</button>
+                </div>
+
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark Desk">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Split Chat Workspace -->
+        <main class="chat-workspace-container animate-slide">
+
+            <!-- Left sidebar: Session lists & Worksheet compiler -->
+            <section class="chat-left-bar paper-item">
+                <div class="chat-bar-hdr">
+                    <h3 class="font-handwriting"><i class="fa-regular fa-comments"></i> Study Chat Sessions</h3>
+                    <button id="new-chat-session-btn" title="New Session"><i class="fa-solid fa-plus"></i></button>
+                </div>
+
+                <!-- Create Chat Session inline -->
+                <div class="create-folder-inline-pop hidden" id="chat-session-pop">
+                    <input type="text" id="new-session-title" placeholder="Session topic name..." maxlength="20">
+                    <button id="save-session-btn"><i class="fa-solid fa-check"></i></button>
+                    <button id="cancel-session-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="chat-sessions-list" id="chat-sessions-bin">
+                    <!-- Session rows loaded here -->
+                </div>
+
+                <!-- Special option: compile a Topic Practice Quiz -->
+                <div class="topic-practice-sidebar-card color-beige tilt-right">
+                    <span class="sticker-pin"></span>
+                    <h4 class="font-handwriting"><i class="fa-solid fa-school"></i> Topic Practice Maker</h4>
+                    <p class="mb-10 text-xs">Returns 10 mixed questions (MCQs, Short writeups, Coding) with answer
+                        explanations.</p>
+
+                    <div class="sidebar-form-desk">
+                        <input type="text" id="practice-subject" class="input-accessory input-dense"
+                            placeholder="e.g. Machine Learning, Photo synthesis">
+                        <select id="practice-level" class="select-accessory select-dense mt-5">
+                            <option value="Easy">Easy Level</option>
+                            <option value="Medium" selected>Medium Level</option>
+                            <option value="Hard">Hard level</option>
+                        </select>
+                        <button class="btn btn-primary btn-dense btn-full-width mt-10" id="btn-make-practice">
+                            <i class="fa-solid fa-bolt"></i> Generate Practice
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: Chat conversation box -->
+            <section class="chat-right-viewport">
+                <!-- If no session loaded -->
+                <div class="chat-unloaded-splash paper-item text-center font-handwriting" id="chat-unloaded-box">
+                    <i class="fa-solid fa-comments icon-open-page color-pink"></i>
+                    <h2>AI Tutor Session Empty</h2>
+                    <p>Click "New Session" to start discussing code, equations, or study prompts with Gemini.</p>
+                </div>
+
+                <!-- Loaded chat log -->
+                <div class="chat-loaded-workspace hidden" id="chat-active-box">
+                    <!-- Scrollable text boxes -->
+                    <div class="chat-conversation-scroll" id="chat-messages-bin">
+                        <!-- Message Bubbles -->
+                    </div>
+
+                    <!-- Bubble typing spinner -->
+                    <div class="tutor-typing-indicator hidden" id="chat-typing-bubble">
+                        <div class="typing-points">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="typing-txt font-handwriting">Tutor is compiling explanations...</span>
+                    </div>
+
+                    <!-- Input form -->
+                    <form class="chat-input-desk-bar" id="chat-send-form">
+                        <textarea id="chat-message-inputs" placeholder="Ask a question or request test questions..."
+                            rows="1" required></textarea>
+                        <button type="submit" class="chat-submit-btn" title="Send Question"><i
+                                class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Sync active local theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // API Indicator
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(settings => {
+                const apiDot = document.getElementById('api-status-dot');
+                if (settings.api_key && settings.api_key.trim() !== '') {
+                    apiDot.className = "status-indicator active";
+                } else {
+                    apiDot.className = "status-indicator inactive";
+                }
+            });
+
+        // Variables
+        let activeSessionId = null;
+        let activeMessagesArray = [];
+
+        // Inline session form triggers
+        const pop = document.getElementById('chat-session-pop');
+        document.getElementById('new-chat-session-btn').addEventListener('click', () => {
+            pop.classList.toggle('hidden');
+            if (!pop.classList.contains('hidden')) {
+                document.getElementById('new-session-title').focus();
+            }
+        });
+        document.getElementById('cancel-session-btn').addEventListener('click', () => {
+            pop.classList.add('hidden');
+        });
+        document.getElementById('save-session-btn').addEventListener('click', () => {
+            const title = document.getElementById('new-session-title').value.trim();
+            if (!title) return;
+            fetch('/api/chat/sessions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('new-session-title').value = '';
+                    pop.classList.add('hidden');
+                    loadSessions(data.id);
+                });
+        });
+
+        function loadSessions(selectSessionId = null) {
+            fetch('/api/chat/sessions')
+                .then(res => res.json())
+                .then(sessions => {
+                    const bin = document.getElementById('chat-sessions-bin');
+                    bin.innerHTML = '';
+
+                    if (sessions.length === 0) {
+                        bin.innerHTML = '<p class="empty-msg font-handwriting">No chat sessions. Click "+" to create one.</p>';
+                        return;
+                    }
+
+                    sessions.forEach(s => {
+                        const row = document.createElement('div');
+                        row.className = s.id === activeSessionId ? 'chat-session-item active' : 'chat-session-item';
+                        row.innerHTML = `
+                        <div class="session-label-btn" onclick="selectSession(${s.id})"><i class="fa-regular fa-message"></i> ${s.title}</div>
+                        <button class="delete-session-btn" onclick="deleteSession(${s.id}, event)"><i class="fa-solid fa-trash-can"></i></button>
+                    `;
+                        bin.appendChild(row);
+                    });
+
+                    // Auto load initial session
+                    if (sessions.length > 0 && activeSessionId === null) {
+                        if (selectSessionId) {
+                            selectSession(selectSessionId);
+                        } else {
+                            selectSession(sessions[0].id);
+                        }
+                    } else if (selectSessionId) {
+                        selectSession(selectSessionId);
+                    }
+                });
+        }
+
+        function deleteSession(id, event) {
+            event.stopPropagation();
+            if (confirm("Are you sure you want to delete this chat session? Message history will be lost.")) {
+                fetch(`/api/chat/sessions/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(() => {
+                        if (activeSessionId === id) {
+                            activeSessionId = null;
+                            document.getElementById('chat-unloaded-box').classList.remove('hidden');
+                            document.getElementById('chat-active-box').classList.add('hidden');
+                            document.getElementById('chat-actions-group').classList.add('hidden');
+                        }
+                        loadSessions();
+                    });
+            }
+        }
+
+        function selectSession(id) {
+            activeSessionId = id;
+            document.getElementById('chat-unloaded-box').classList.add('hidden');
+            document.getElementById('chat-active-box').classList.remove('hidden');
+            document.getElementById('chat-actions-group').classList.remove('hidden');
+
+            // Re-render active highlight
+            document.querySelectorAll('.chat-session-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            loadSessionsListHighlight();
+
+            // Load messages
+            const bin = document.getElementById('chat-messages-bin');
+            bin.innerHTML = `<div class="text-center mt-20 color-pink font-handwriting"><i class="fa-solid fa-spinner fa-spin"></i> Retrieving history...</div>`;
+
+            fetch(`/api/chat/sessions/${id}/messages`)
+                .then(res => res.json())
+                .then(messages => {
+                    activeMessagesArray = messages;
+                    bin.innerHTML = '';
+
+                    if (messages.length === 0) {
+                        // Initial welcoming prompt from AI Tutor
+                        bin.innerHTML = `
+                        <div class="chat-bubble tutor-bubble">
+                            <div class="bubble-header"><span class="avatar"><i class="fa-solid fa-graduation-cap"></i></span> AI Tutor Companion</div>
+                            <div class="bubble-body">
+                                Hello! Ask me any study doubt, write complex coding loops for explanations, 
+                                request practice question worksheets, or review exams. I'm here to help.
+                            </div>
+                        </div>
+                    `;
+                        return;
+                    }
+
+                    messages.forEach(m => {
+                        appendBubble(m.role, m.content, false);
+                    });
+
+                    scrollChatToBottom();
+                });
+        }
+
+        function loadSessionsListHighlight() {
+            // Update highlights locally without reload
+            const list = document.getElementById('chat-sessions-bin');
+            const items = list.querySelectorAll('.chat-session-item');
+            // Since elements were rebuilt, we just sync class
+        }
+
+        function appendBubble(role, content, animate = true) {
+            const bin = document.getElementById('chat-messages-bin');
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user' ? 'chat-bubble user-bubble' : 'chat-bubble tutor-bubble';
+            if (animate) bubble.classList.add('animate-bubble-rise');
+
+            const header = role === 'user'
+                ? `<div class="bubble-header"><span class="avatar"><i class="fa-solid fa-user"></i></span> Student</div>`
+                : `<div class="bubble-header"><span class="avatar"><i class="fa-solid fa-graduation-cap"></i></span> AI Tutor Companion</div>`;
+
+            const body = `<div class="bubble-body">${marked.parse(content)}</div>`;
+
+            bubble.innerHTML = header + body;
+            bin.appendChild(bubble);
+        }
+
+        function scrollChatToBottom() {
+            const bin = document.getElementById('chat-messages-bin');
+            bin.scrollTop = bin.scrollHeight;
+        }
+
+        // Send chat message form handler
+        document.getElementById('chat-send-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeSessionId) return;
+
+            const textInput = document.getElementById('chat-message-inputs');
+            const content = textInput.value.trim();
+            if (!content) return;
+
+            // clear input
+            textInput.value = '';
+
+            // Append student message bubbles
+            appendBubble('user', content);
+            scrollChatToBottom();
+
+            // Show typing indicator
+            const typing = document.getElementById('chat-typing-bubble');
+            typing.classList.remove('hidden');
+            scrollChatToBottom();
+
+            fetch(`/api/chat/sessions/${activeSessionId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: content })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    typing.classList.add('hidden');
+                    if (data.error) {
+                        appendBubble('tutor', `⚠️ Error sending query: ${data.error}`);
+                    } else {
+                        appendBubble('tutor', data.content);
+                    }
+                    scrollChatToBottom();
+                })
+                .catch(err => {
+                    typing.classList.add('hidden');
+                    appendBubble('tutor', "⚠️ Network failure contacting AI Tutor.");
+                    scrollChatToBottom();
+                    console.error(err);
+                });
+        });
+
+        // Auto growth typing textarea accessory heights
+        const tx = document.getElementById('chat-message-inputs');
+        tx.setAttribute("style", "height:" + (tx.scrollHeight) + "px;overflow-y:hidden;");
+        tx.addEventListener("input", function () {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+        });
+
+        // Trigger Make Practice Sheet
+        document.getElementById('btn-make-practice').addEventListener('click', () => {
+            const topic = document.getElementById('practice-subject').value.trim();
+            const level = document.getElementById('practice-level').value;
+
+            if (!topic) {
+                alert("Please enter a subject topic name first!");
+                return;
+            }
+
+            if (!activeSessionId) {
+                alert("Please select or make a Chat Session first!");
+                return;
+            }
+
+            // Append student request bubble
+            const requestMsg = `Generate a Practice Sheet on the topic: **"${topic}"** with difficulty **${level}**.`;
+            appendBubble('user', requestMsg);
+            scrollChatToBottom();
+
+            // Show typing
+            const typing = document.getElementById('chat-typing-bubble');
+            typing.classList.remove('hidden');
+            scrollChatToBottom();
+
+            // Clear subject
+            document.getElementById('practice-subject').value = '';
+
+            fetch('/api/chat/practice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ topic: topic, difficulty: level })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    typing.classList.add('hidden');
+                    if (data.error) {
+                        appendBubble('tutor', `⚠️ Failed practice sheet compiler: ${data.error}`);
+                    } else {
+                        // Save practice sheet representation to database chat messages
+                        fetch(`/api/chat/sessions/${activeSessionId}/messages`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ content: data.practice_sheet })
+                        });
+
+                        appendBubble('tutor', data.practice_sheet);
+                    }
+                    scrollChatToBottom();
+                })
+                .catch(err => {
+                    typing.classList.add('hidden');
+                    appendBubble('tutor', "⚠️ Network error Generating Worksheet.");
+                    scrollChatToBottom();
+                    console.error(err);
+                });
+        });
+
+        // Clear Chat Messages
+        document.getElementById('btn-clear-chat-history').addEventListener('click', () => {
+            if (!activeSessionId) return;
+            if (confirm("Delete all conversation history in this session?")) {
+                fetch(`/api/chat/sessions/${activeSessionId}/clear`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(() => {
+                        selectSession(activeSessionId);
+                    });
+            }
+        });
+
+        // Export Chat to Computer
+        document.getElementById('btn-export-chat-history').addEventListener('click', () => {
+            if (!activeSessionId) return;
+
+            fetch(`/api/chat/sessions/${activeSessionId}/messages`)
+                .then(res => res.json())
+                .then(messages => {
+                    if (messages.length === 0) {
+                        alert("No messages to export.");
+                        return;
+                    }
+
+                    let out = "THE FOCUS ZONE - STUDY TUTOR EXPORT SESSION\n";
+                    out += "===============================================\n\n";
+
+                    messages.forEach(m => {
+                        const tag = m.role === 'user' ? "STUDENT" : "AI TUTOR";
+                        out += `[${m.timestamp}] ${tag}:\n${m.content}\n\n`;
+                        out += "-----------------------------------------------\n\n";
+                    });
+
+                    const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blob);
+                    link.download = `focus_zone_chat_session_${activeSessionId}.txt`;
+                    link.click();
+                });
+        });
+
+        window.onload = () => loadSessions();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Smart Summaries</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Include marked library for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item active"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+        <div class="sidebar-sticky-footer"></div>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting" id="main-guidework-title">Smart Study Guide</h1>
+            </div>
+
+            <div class="header-desk-accessories">
+                <!-- Quick exports/actions -->
+                <div class="btn-group-desk header-exports hidden" id="exports-header-group">
+                    <button class="accessory-action-btn" onclick="exportNote('txt')" title="Export as plain text"><i
+                            class="fa-solid fa-file-lines"></i> TXT</button>
+                    <button class="accessory-action-btn" onclick="exportNote('md')" title="Export as markdown"><i
+                            class="fa-brands fa-markdown"></i> MD</button>
+                    <button class="accessory-action-btn" onclick="exportNote('pdf')" title="Export as PDF Document"><i
+                            class="fa-solid fa-file-pdf"></i> PDF</button>
+                </div>
+
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="workspace-content animate-slide">
+
+            <!-- When NO note is selected -->
+            <div class="no-selection-container paper-item text-center" id="empty-note-state">
+                <i class="fa-solid fa-book-open icon-open-page color-yellow"></i>
+                <h2 class="font-handwriting">No Study Notes Loaded</h2>
+                <p>Please select a saved study guide or upload text materials to start generating summaries.</p>
+                <div class="action-btn-set">
+                    <a href="/upload" class="btn btn-primary btn-desk-card"><i class="fa-solid fa-plus"></i> Upload New
+                        Guide</a>
+                    <a href="/saved" class="btn btn-secondary btn-desk-card"><i class="fa-solid fa-folder-open"></i>
+                        Browse Saved Guides</a>
+                </div>
+            </div>
+
+            <!-- Main active notebook interface -->
+            <div class="notebook-layout-grid hidden" id="active-note-layout">
+
+                <!-- Left Hand Details Panels Options & Shortcuts -->
+                <section class="notebook-left-sidebar">
+                    <!-- Explain Like I'm 10 Sticker Pin -->
+                    <button class="eli10-sticker-button color-pink tilt-left" id="eli10-trigger-btn">
+                        <span class="sticker-pin"></span>
+                        <div class="sticker-ico"><i class="fa-solid fa-child"></i></div>
+                        <h4 class="font-handwriting">Explain Like I'm 10!</h4>
+                        <p class="font-handwriting">Simplifies details with analogies & emojis</p>
+                    </button>
+
+                    <!-- Flashcard Trigger Sticker -->
+                    <button class="eli10-sticker-button color-yellow tilt-right" id="flashcard-trigger-btn">
+                        <span class="sticker-pin"></span>
+                        <div class="sticker-ico"><i class="fa-solid fa-clone"></i></div>
+                        <h4 class="font-handwriting">Cozy Flashcards</h4>
+                        <p class="font-handwriting font-bold">Launch flashcard revision</p>
+                    </button>
+
+                    <!-- Timed Quiz Trigger Sticker -->
+                    <button class="eli10-sticker-button color-blue tilt-left" id="quiz-trigger-btn">
+                        <span class="sticker-pin"></span>
+                        <div class="sticker-ico"><i class="fa-solid fa-stopwatch"></i></div>
+                        <h4 class="font-handwriting">Take Timed Quiz</h4>
+                        <p class="font-handwriting font-bold">Generate MCQ assessment</p>
+                    </button>
+
+                    <!-- Worksheets checklist tabs selector -->
+                    <div class="sheet-tabs-list paper-item">
+                        <h3 class="font-handwriting">Notebook Worksheets</h3>
+                        <div class="sheet-tab-items">
+                            <button class="sheet-tab-lnk active" data-feature="summary"><i
+                                    class="fa-solid fa-file-invoice"></i> Standard Summary</button>
+                            <button class="sheet-tab-lnk" data-feature="points"><i class="fa-solid fa-list-check"></i>
+                                Key Points List</button>
+                            <button class="sheet-tab-lnk" data-feature="definitions"><i
+                                    class="fa-solid fa-book-bookmark"></i> Core Definitions</button>
+                            <button class="sheet-tab-lnk" data-feature="formulas"><i class="fa-solid fa-calculator"></i>
+                                Formulas & Equations</button>
+                            <button class="sheet-tab-lnk" data-feature="dates"><i
+                                    class="fa-regular fa-calendar-days"></i> Dates & Events</button>
+                            <button class="sheet-tab-lnk" data-feature="revision"><i
+                                    class="fa-solid fa-graduation-cap"></i> Exam Revision Sheet</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Side: VINTAGE RULED NOTEBOOK PAPER -->
+                <section class="notebook-right-sheet">
+                    <!-- Top selector for summary length (Only active when 'Standard Summary' tab is selected) -->
+                    <div class="summary-length-headers" id="length-toggles-bar">
+                        <span class="font-handwriting font-bold">Summary Level:</span>
+                        <button class="len-toggle-btn active" data-length="short">Short</button>
+                        <button class="len-toggle-btn" data-length="medium">Medium</button>
+                        <button class="len-toggle-btn" data-length="detailed">Detailed</button>
+                    </div>
+
+                    <!-- The Actual Vintage Notebook Card -->
+                    <div class="ruled-notebook-paper">
+                        <span class="notebook-ring-spiral"></span>
+                        <div class="paper-header">
+                            <div class="red-margin-line"></div>
+                            <div class="header-lines-container">
+                                <span class="date-stamp" id="today-date-line">June 29, 2026</span>
+                                <span class="subject-stamp" id="subject-label-line">History Study</span>
+                            </div>
+                        </div>
+
+                        <div class="paper-content">
+                            <div class="content-left-gutter"></div>
+
+                            <!-- Inside of the vintage ruled lines -->
+                            <div class="main-subject-content">
+                                <!-- Heading -->
+                                <h2 class="font-handwriting notebook-content-title" id="rendered-sheet-title">Study
+                                    Summary</h2>
+
+                                <!-- Sheet body text rendering bin -->
+                                <div class="notebook-ruled-body animate-fade" id="notebook-content-body">
+                                    <!-- Dynamic text loaded here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini loading icon -->
+                        <div class="paper-loading-overlay hidden" id="paper-loading">
+                            <div class="loader-desk-cup">
+                                <div class="steam"></div>
+                                <div class="cup"><i class="fa-solid fa-mug-hot"></i></div>
+                            </div>
+                            <h4 class="font-handwriting">Drafting notebook page...</h4>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- "Explain Like I'm 10" simple overlay pop-up modal -->
+            <div class="popup-modal-overlay hidden" id="eli10-modal">
+                <div class="popup-modal-container paper-item color-beige tilt-left">
+                    <span class="sticker-pin"></span>
+                    <div class="modal-header-desk">
+                        <h3 class="font-handwriting"><i class="fa-solid fa-child"></i> Explain Like I'm 10!</h3>
+                        <button class="close-modal-accessory" id="close-eli10-btn"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="modal-body-desk" id="eli10-content-bin">
+                        <!-- Loaded simple explanation text -->
+                    </div>
+                    <div class="modal-footer-desk">
+                        <button class="btn btn-secondary btn-desk-card" id="close-eli10-btn-bottom">Got it, thanks!
+                            👍</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flashcards Modal Overlay -->
+            <div class="popup-modal-overlay hidden" id="flashcard-modal">
+                <div class="flashcards-lightbox-container">
+                    <div class="modal-header-desk flashcard-header">
+                        <h3 class="font-handwriting color-white"><i class="fa-solid fa-clone"></i> Cozy Study Flashcards
+                        </h3>
+                        <button class="close-modal-accessory color-white" id="close-flash-btn"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <!-- Flashcard Flipping Item Layout -->
+                    <div class="flashcard-perspective-wrapper">
+                        <div class="flashcard-paper-element" id="active-flashcard-box">
+                            <div class="flashcard-side flashcard-front">
+                                <span class="flashcard-indicator font-handwriting">Question</span>
+                                <div class="flashcard-body-text" id="card-front-text">What is the capital of France?
+                                </div>
+                                <span class="flashcard-tip-label"><i class="fa-solid fa-rotate"></i> Click Card to
+                                    Flip</span>
+                            </div>
+
+                            <div class="flashcard-side flashcard-back">
+                                <span class="flashcard-indicator font-handwriting">Answer</span>
+                                <div class="flashcard-body-text" id="card-back-text">Paris is the capital of France.
+                                </div>
+                                <span class="flashcard-tip-label"><i class="fa-solid fa-rotate"></i> Click Card to
+                                    Flip</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard pagination / controllers -->
+                    <div class="flashcard-controls-panel">
+                        <button class="btn-flashcard" id="prev-card-btn" title="Previous Card"><i
+                                class="fa-solid fa-chevron-left"></i></button>
+                        <span id="flashcard-counter-lbl">1 / 10</span>
+                        <button class="btn-flashcard" id="next-card-btn" title="Next Card"><i
+                                class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+
+                    <div class="flashcard-actions-bar">
+                        <button class="btn btn-secondary btn-desk-card" id="shuffle-cards-btn"><i
+                                class="fa-solid fa-shuffle"></i> Shuffle Cards</button>
+                        <button class="btn btn-primary btn-desk-card" id="close-flash-btn-bottom"><i
+                                class="fa-solid fa-circle-check"></i> Complete Review</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Active Note ID injected by Flask -->
+    <input type="hidden" id="active-selected-note-id" value="{{ note_id or '' }}">
+
+    <script>
+        // Sync active local theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // API Indicator
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(settings => {
+                const apiDot = document.getElementById('api-status-dot');
+                if (settings.api_key && settings.api_key.trim() !== '') {
+                    apiDot.className = "status-indicator active";
+                } else {
+                    apiDot.className = "status-indicator inactive";
+                }
+            });
+
+        // Core variables
+        const noteId = document.getElementById('active-selected-note-id').value;
+        let activeNoteData = null;
+        let currentFeatureSelected = "summary"; // 'summary', 'points', 'definitions', 'formulas', 'dates', 'revision'
+        let currentSummaryLengthSelected = "medium"; // 'short', 'medium', 'detailed'
+
+        // Cache object to avoid fetching identical features repeatedly
+        const cacheSheetContents = {};
+
+        function initPage() {
+            if (!noteId) {
+                document.getElementById('empty-note-state').classList.remove('hidden');
+                document.getElementById('active-note-layout').classList.add('hidden');
+                document.getElementById('exports-header-group').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('empty-note-state').classList.add('hidden');
+            document.getElementById('active-note-layout').classList.remove('hidden');
+            document.getElementById('exports-header-group').classList.remove('hidden');
+
+            // Load original note content
+            document.getElementById('paper-loading').classList.remove('hidden');
+
+            fetch(`/api/notes/${noteId}`)
+                .then(res => res.json())
+                .then(note => {
+                    document.getElementById('paper-loading').classList.add('hidden');
+                    if (note.error) {
+                        alert("Error loading notes: " + note.error);
+                        return;
+                    }
+                    activeNoteData = note;
+
+                    // Set Header Stamps
+                    document.getElementById('main-guidework-title').innerText = note.title;
+                    document.getElementById('subject-label-line').innerText = note.folder_name || "General study";
+
+                    // Format Date
+                    const dateVal = new Date(note.date_created);
+                    document.getElementById('today-date-line').innerText = dateVal.toLocaleDateString('en-US', {
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+
+                    // Set initial active state based on what database had
+                    cacheSheetContents['summary_medium'] = note.summary_medium;
+                    cacheSheetContents['summary_short'] = note.summary_short;
+                    cacheSheetContents['summary_detailed'] = note.summary_detailed;
+                    cacheSheetContents['eli10'] = note.explain_10;
+                    cacheSheetContents['flashcards'] = note.flashcards;
+
+                    // Sync current selection
+                    const defaultLen = localStorage.getItem('focus-zone-summary-len') || 'medium';
+                    currentSummaryLengthSelected = defaultLen;
+
+                    // Toggle length buttons active state
+                    document.querySelectorAll('.len-toggle-btn').forEach(btn => {
+                        if (btn.dataset.length === currentSummaryLengthSelected) {
+                            btn.classList.add('active');
+                        } else {
+                            btn.classList.remove('active');
+                        }
+                    });
+
+                    renderActiveContent();
+                })
+                .catch(err => {
+                    document.getElementById('paper-loading').classList.add('hidden');
+                    console.error(err);
+                });
+        }
+
+        function renderActiveContent() {
+            if (!activeNoteData) return;
+
+            const titleBin = document.getElementById('rendered-sheet-title');
+            const bodyBin = document.getElementById('notebook-content-body');
+            const loading = document.getElementById('paper-loading');
+            const lengthBar = document.getElementById('length-toggles-bar');
+
+            // Toggle length tabs visibility (only relevant to default summary)
+            if (currentFeatureSelected === 'summary') {
+                lengthBar.style.display = "block";
+            } else {
+                lengthBar.style.display = "none";
+            }
+
+            let cacheKey = currentFeatureSelected;
+            if (currentFeatureSelected === 'summary') {
+                cacheKey = `summary_${currentSummaryLengthSelected}`;
+            }
+
+            // Title translation
+            const headings = {
+                'summary_short': 'Summary Brief (Short)',
+                'summary_medium': 'Study Summary (Medium)',
+                'summary_detailed': 'Study Summary (Detailed Guide)',
+                'points': 'Key Study Points',
+                'definitions': 'Important Terms & Glossary',
+                'formulas': 'Formulas & Equations List',
+                'dates': 'Chronology & Key Dates',
+                'revision': 'Exam Revision sheet'
+            };
+            titleBin.innerText = headings[cacheKey] || "Notes Sheet";
+
+            // If we have cached content already, display it
+            if (cacheSheetContents[cacheKey]) {
+                bodyBin.innerHTML = marked.parse(cacheSheetContents[cacheKey]);
+                return;
+            }
+
+            // Otherwise, fetch on-demand from API
+            loading.classList.remove('hidden');
+
+            fetch(`/api/notes/${noteId}/details`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ feature: cacheKey })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    loading.classList.add('hidden');
+                    if (data.error) {
+                        bodyBin.innerHTML = `<p class="color-pink font-bold text-center">Failed to generate: ${data.error}</p>`;
+                    } else {
+                        cacheSheetContents[cacheKey] = data.result;
+                        bodyBin.innerHTML = marked.parse(data.result);
+                    }
+                })
+                .catch(err => {
+                    loading.classList.add('hidden');
+                    bodyBin.innerHTML = `<p class="color-pink font-bold text-center">Failed to contact server.</p>`;
+                    console.error(err);
+                });
+        }
+
+        // --- NAVIGATION HANDLERS ---
+
+        // Tab selectors
+        document.querySelectorAll('.sheet-tab-lnk').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.sheet-tab-lnk').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentFeatureSelected = tab.dataset.feature;
+                renderActiveContent();
+            });
+        });
+
+        // Summary length toggles
+        document.querySelectorAll('.len-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.len-toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentSummaryLengthSelected = btn.dataset.length;
+                renderActiveContent();
+            });
+        });
+
+        // --- EXPLAIN LIKE I'M 10 SYSTEM ---
+        const eliModal = document.getElementById('eli10-modal');
+        const eliBin = document.getElementById('eli10-content-bin');
+
+        document.getElementById('eli10-trigger-btn').addEventListener('click', () => {
+            if (!activeNoteData) return;
+
+            eliModal.classList.remove('hidden');
+
+            if (cacheSheetContents['eli10']) {
+                eliBin.innerHTML = marked.parse(cacheSheetContents['eli10']);
+                return;
+            }
+
+            eliBin.innerHTML = `
+                <div class="text-center font-handwriting">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Simplifying concepts into kid-friendly stories...
+                </div>
+            `;
+
+            fetch(`/api/notes/${noteId}/details`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ feature: 'eli10' })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        eliBin.innerHTML = `<p class="color-pink font-bold text-center">Failed: ${data.error}</p>`;
+                    } else {
+                        cacheSheetContents['eli10'] = data.result;
+                        eliBin.innerHTML = marked.parse(data.result);
+                    }
+                })
+                .catch(err => {
+                    eliBin.innerHTML = `<p class="color-pink font-bold text-center">Network Error.</p>`;
+                    console.error(err);
+                });
+        });
+
+        const closeEli = () => eliModal.classList.add('hidden');
+        document.getElementById('close-eli10-btn').addEventListener('click', closeEli);
+        document.getElementById('close-eli10-btn-bottom').addEventListener('click', closeEli);
+
+        // --- FLASHCARDS SYSTEM ---
+        const flashModal = document.getElementById('flashcard-modal');
+        const flashElement = document.getElementById('active-flashcard-box');
+        let cardList = [];
+        let currentCardIndex = 0;
+
+        document.getElementById('flashcard-trigger-btn').addEventListener('click', () => {
+            if (!activeNoteData) return;
+
+            flashModal.classList.remove('hidden');
+
+            // Check cache
+            if (cacheSheetContents['flashcards']) {
+                try {
+                    cardList = JSON.parse(cacheSheetContents['flashcards']);
+                    currentCardIndex = 0;
+                    renderFlashcard();
+                    return;
+                } catch (e) { }
+            }
+
+            // Otherwise fetch
+            document.getElementById('card-front-text').innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Writing study flashcards...`;
+            document.getElementById('card-back-text').innerText = "...";
+
+            fetch(`/api/notes/${noteId}/details`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ feature: 'flashcards' })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('card-front-text').innerText = "Failed: " + data.error;
+                    } else {
+                        cacheSheetContents['flashcards'] = data.result;
+                        cardList = JSON.parse(data.result);
+                        currentCardIndex = 0;
+                        renderFlashcard();
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('card-front-text').innerText = "Network Error.";
+                    console.error(err);
+                });
+        });
+
+        // Click to flip card
+        flashElement.addEventListener('click', () => {
+            flashElement.classList.toggle('flipped');
+        });
+
+        function renderFlashcard() {
+            if (cardList.length === 0) return;
+
+            // Ensure card is show front initially
+            flashElement.classList.remove('flipped');
+
+            // Wait brief moment for flip transition before swapping content
+            setTimeout(() => {
+                const card = cardList[currentCardIndex];
+                document.getElementById('card-front-text').innerText = card.front;
+                document.getElementById('card-back-text').innerText = card.back;
+                document.getElementById('flashcard-counter-lbl').innerText = `${currentCardIndex + 1} / ${cardList.length}`;
+            }, 150);
+        }
+
+        document.getElementById('prev-card-btn').addEventListener('click', () => {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                renderFlashcard();
+            }
+        });
+
+        document.getElementById('next-card-btn').addEventListener('click', () => {
+            if (currentCardIndex < cardList.length - 1) {
+                currentCardIndex++;
+                renderFlashcard();
+            }
+        });
+
+        document.getElementById('shuffle-cards-btn').addEventListener('click', () => {
+            if (cardList.length <= 1) return;
+            // Shuffle algorithm
+            for (let i = cardList.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardList[i], cardList[j]] = [cardList[j], cardList[i]];
+            }
+            currentCardIndex = 0;
+            renderFlashcard();
+        });
+
+        const closeFlash = () => {
+            flashModal.classList.add('hidden');
+        };
+        document.getElementById('close-flash-btn').addEventListener('click', closeFlash);
+        document.getElementById('close-flash-btn-bottom').addEventListener('click', closeFlash);
+
+        // Click Quiz Trigger
+        document.getElementById('quiz-trigger-btn').addEventListener('click', () => {
+            window.location.href = `/quiz/${noteId}`;
+        });
+
+        // --- EXPORT FUNCTION ---
+        function exportNote(format) {
+            if (!noteId) return;
+            // PDF downloads directly, TXT / MD can open new tab or download
+            window.location.href = `/api/export?note_id=${noteId}&format=${format}`;
+        }
+
+        window.onload = initPage;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Saved Guides</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item active"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting">Saved Study Guides</h1>
+            </div>
+            <div class="header-desk-accessories">
+                <!-- Direct Upload trigger -->
+                <a href="/upload" class="accessory-action-btn font-handwriting"><i class="fa-solid fa-plus"></i> Upload
+                    Note</a>
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark desk brightness">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="workspace-content animate-slide">
+
+            <!-- Controls panel: Search bar & Folder filters select -->
+            <section class="saved-notes-filters paper-item">
+                <div class="filters-search-container">
+                    <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                    <input type="text" id="notes-search-input" placeholder="Search saved study guides instantly...">
+                </div>
+
+                <div class="filters-select-container">
+                    <label for="filter-folder-select"><i class="fa-solid fa-filter"></i> Filter by Folder:</label>
+                    <select id="filter-folder-select" class="select-accessory">
+                        <option value="all">All Folders / Notes</option>
+                        <option value="-1">General (Uncategorized)</option>
+                        <!-- Dynamic Folder list -->
+                    </select>
+                </div>
+            </section>
+
+            <!-- Saved Notes Grid -->
+            <section class="saved-notes-masonry-grid" id="notes-masonry-bin">
+                <!-- Note Cards populated here -->
+            </section>
+
+            <!-- Empty Notes State inside explorer -->
+            <div class="no-selection-container paper-item text-center hidden" id="empty-search-state">
+                <i class="fa-solid fa-file-excel icon-open-page color-pink"></i>
+                <h2 class="font-handwriting">No Matching Notes Found</h2>
+                <p>Verify your search spelling keywords or folder selection filters, or add new files.</p>
+                <div class="action-btn-set">
+                    <button class="btn btn-secondary btn-desk-card" onclick="resetFilters();"><i
+                            class="fa-solid fa-arrows-spin"></i> Reset Search Filters</button>
+                    <a href="/upload" class="btn btn-primary btn-desk-card"><i class="fa-solid fa-plus"></i> Upload New
+                        Guide</a>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Sync theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // API Indicator
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(settings => {
+                const apiDot = document.getElementById('api-status-dot');
+                if (settings.api_key && settings.api_key.trim() !== '') {
+                    apiDot.className = "status-indicator active";
+                } else {
+                    apiDot.className = "status-indicator inactive";
+                }
+            });
+
+        // Initial setup
+        function initPage() {
+            // Read folder URL query parameters if loaded from Dashboard case
+            const urlParams = new URLSearchParams(window.location.search);
+            const folderQuery = urlParams.get('folder_id');
+
+            // Load folders
+            fetch('/api/folders')
+                .then(res => res.json())
+                .then(folders => {
+                    const select = document.getElementById('filter-folder-select');
+                    folders.forEach(f => {
+                        const opt = document.createElement('option');
+                        opt.value = f.id;
+                        opt.innerText = f.name;
+                        select.appendChild(opt);
+                    });
+
+                    if (folderQuery) {
+                        select.value = folderQuery;
+                    }
+                    loadNotes();
+                });
+
+            // Input monitors for live search
+            document.getElementById('notes-search-input').addEventListener('input', debounce(loadNotes, 400));
+            document.getElementById('filter-folder-select').addEventListener('change', loadNotes);
+        }
+
+        function loadNotes() {
+            const search = document.getElementById('notes-search-input').value.trim();
+            const folderVal = document.getElementById('filter-folder-select').value;
+
+            let queryUrl = '/api/notes?';
+            if (folderVal !== 'all') {
+                queryUrl += `folder_id=${folderVal}&`;
+            }
+            if (search) {
+                queryUrl += `search=${encodeURIComponent(search)}&`;
+            }
+
+            const bin = document.getElementById('notes-masonry-bin');
+            bin.innerHTML = `<div class="text-center font-handwriting mt-30 color-pink" style="grid-column: 1/-1;"><i class="fa-solid fa-spinner fa-spin"></i> Reading file cabinet...</div>`;
+
+            fetch(queryUrl)
+                .then(res => res.json())
+                .then(notes => {
+                    bin.innerHTML = '';
+                    const empty = document.getElementById('empty-search-state');
+
+                    if (notes.length === 0) {
+                        empty.classList.remove('hidden');
+                        bin.classList.add('hidden');
+                        return;
+                    }
+
+                    empty.classList.add('hidden');
+                    bin.classList.remove('hidden');
+
+                    // Color choices for sticker effects
+                    const colors = ['color-yellow', 'color-pink', 'color-blue', 'color-beige'];
+
+                    notes.forEach((n, idx) => {
+                        const cardColor = colors[idx % colors.length];
+                        const dateObj = new Date(n.date_created);
+
+                        const card = document.createElement('div');
+                        card.className = `note-explorer-card paper-item ${cardColor}`;
+                        card.style.animationDelay = `${idx * 0.05}s`;
+
+                        // Sneak peek raw text
+                        let sneak = n.raw_text.substring(0, 120);
+                        if (n.raw_text.length > 120) sneak += "...";
+
+                        card.innerHTML = `
+                        <span class="sticker-pin"></span>
+                        <div class="note-card-hdr">
+                            <span class="note-card-folder font-handwriting"><i class="fa-regular fa-folder"></i> ${n.folder_name || 'General'}</span>
+                            <button class="delete-note-card-btn" onclick="removeNote(${n.id}, '${n.title.replace(/'/g, "\\'")}', event)" title="Delete Notes Guide"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                        <h3 class="font-handwriting note-card-title">${n.title}</h3>
+                        <p class="note-card-excerpt">${sneak}</p>
+                        <div class="note-card-date">${dateObj.toLocaleDateString()}</div>
+                        <div class="note-card-quick-links">
+                            <a href="/summary/${n.id}" class="card-link" title="Open PDF/TXT summaries"><i class="fa-solid fa-file-invoice"></i> summary</a>
+                            <a href="/quiz/${n.id}" class="card-link" title="Assessments"><i class="fa-solid fa-stopwatch"></i> quiz</a>
+                        </div>
+                    `;
+                        bin.appendChild(card);
+                    });
+                });
+        }
+
+        function removeNote(id, title, event) {
+            event.stopPropagation();
+            event.preventDefault();
+            if (confirm(`Are you sure you want to delete the study guide "${title}"? This will delete all generated summaries and quiz results associated with it.`)) {
+                fetch(`/api/notes/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(() => {
+                        loadNotes();
+                    });
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('notes-search-input').value = '';
+            document.getElementById('filter-folder-select').value = 'all';
+            loadNotes();
+        }
+
+        // Debounce helper
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        window.onload = initPage;
+    </script>
+</body>
+
+</html>

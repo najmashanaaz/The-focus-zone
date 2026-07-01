@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Dashboard</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="dashboard-body">
+    <!-- Cozy ambient study room light background element -->
+    <div class="room-glow"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item active"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+
+        <div class="sidebar-sticky-footer"></div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace-main">
+        <!-- Top Desk Bar -->
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting">Digital Study Desk</h1>
+            </div>
+
+            <div class="header-desk-accessories">
+                <!-- Theme toggle -->
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Desk Lighting">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <!-- Profile / Status -->
+                <a href="/settings" class="accessory-profile-link" title="Gemini System Status">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main dashboard content -->
+        <main class="workspace-content animate-slide">
+
+            <!-- Quick stats widgets -->
+            <section class="stats-card-row">
+                <div class="stat-sticker-card color-beige tilt-left">
+                    <span class="sticker-pin"></span>
+                    <div class="stat-icon"><i class="fa-solid fa-file-lines"></i></div>
+                    <div class="stat-text">
+                        <label>Notes Saved</label>
+                        <h4 id="notes-count">0</h4>
+                    </div>
+                </div>
+                <div class="stat-sticker-card color-blue tilt-right">
+                    <span class="sticker-pin"></span>
+                    <div class="stat-icon"><i class="fa-solid fa-check-to-slot"></i></div>
+                    <div class="stat-text">
+                        <label>Quizzes Taken</label>
+                        <h4 id="quizzes-count">0</h4>
+                    </div>
+                </div>
+                <div class="stat-sticker-card color-pink tilt-left">
+                    <span class="sticker-pin"></span>
+                    <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div class="stat-text">
+                        <label>Avg. Accuracy</label>
+                        <h4 id="avg-accuracy">0%</h4>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Options Grid -->
+            <section class="dashboard-tools-section">
+                <h2 class="font-handwriting section-title-inner">Study Desk Shortcuts</h2>
+                <div class="desk-tools-shortcuts-grid">
+
+                    <a href="/upload" class="desk-shortcut-card paper-item">
+                        <div class="shortcut-icon color-yellow"><i class="fa-solid fa-file-arrow-up"></i></div>
+                        <div class="shortcut-details">
+                            <h3 class="font-handwriting">Upload Study Notes</h3>
+                            <p>Import PDFs, DOCX, Images, or type direct notes to extract and organize.</p>
+                        </div>
+                    </a>
+
+                    <a href="/summary" class="desk-shortcut-card paper-item">
+                        <div class="shortcut-icon color-pink"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <div class="shortcut-details">
+                            <h3 class="font-handwriting">Summaries & Analogy</h3>
+                            <p>Access notes, view generated summaries, and view "Explain Like I'm 10" analogies.</p>
+                        </div>
+                    </a>
+
+                    <a href="/quiz" class="desk-shortcut-card paper-item">
+                        <div class="shortcut-icon color-blue"><i class="fa-solid fa-stopwatch"></i></div>
+                        <div class="shortcut-details">
+                            <h3 class="font-handwriting">Timed Assessments</h3>
+                            <p>Generate matching MCQs with countdown timer limits and review AI feedback.</p>
+                        </div>
+                    </a>
+
+                    <a href="/chat" class="desk-shortcut-card paper-item">
+                        <div class="shortcut-icon color-yellow"><i class="fa-solid fa-comments"></i></div>
+                        <div class="shortcut-details">
+                            <h3 class="font-handwriting font-bold">AI Tutor Companion</h3>
+                            <p>Chat in real-time, generate custom practice worksheets on specific subjects.</p>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- Bottom desk row: recent logs / saved folders -->
+            <section class="desk-split-row">
+                <!-- Folders panel shaped like wood divider case -->
+                <div class="folder-shelf paper-item">
+                    <div class="shelf-hdr">
+                        <h3 class="font-handwriting"><i class="fa-solid fa-folder-closed"></i> Folders Case</h3>
+                        <button class="add-shelf-folder-btn" id="new-folder-btn" title="Create Folder"><i
+                                class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <!-- Create Folder Box (hidden by default) -->
+                    <div class="create-folder-inline-pop hidden" id="folder-pop-box">
+                        <input type="text" id="new-folder-name" placeholder="Subject Name..." maxlength="20">
+                        <button id="save-folder-btn"><i class="fa-solid fa-check"></i></button>
+                        <button id="cancel-folder-btn"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="folders-list-items" id="folders-shelf-list">
+                        <!-- AJAX loaded folder list items -->
+                    </div>
+                </div>
+
+                <!-- Recent Activities shaped like a notebook pages list -->
+                <div class="activity-notebook paper-item">
+                    <h3 class="font-handwriting"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Logs</h3>
+                    <div class="activity-list" id="recent-activity-list">
+                        <!-- AJAX logs loaded -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Front-end interactive code logic -->
+    <script>
+        // Sync active local theme
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // Folder Box triggers
+        const folderPop = document.getElementById('folder-pop-box');
+        const newFolderBtn = document.getElementById('new-folder-btn');
+        newFolderBtn.addEventListener('click', () => {
+            folderPop.classList.toggle('hidden');
+            if (!folderPop.classList.contains('hidden')) {
+                document.getElementById('new-folder-name').focus();
+            }
+        });
+        document.getElementById('cancel-folder-btn').addEventListener('click', () => {
+            folderPop.classList.add('hidden');
+        });
+        document.getElementById('save-folder-btn').addEventListener('click', () => {
+            const name = document.getElementById('new-folder-name').value.strip || document.getElementById('new-folder-name').value;
+            if (!name) return;
+            fetch('/api/folders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        document.getElementById('new-folder-name').value = '';
+                        folderPop.classList.add('hidden');
+                        loadFolders();
+                    }
+                })
+                .catch(err => console.error(err));
+        });
+
+        // Initialize dashboard details
+        function initDashboard() {
+            // Check API Key
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(settings => {
+                    const apiDot = document.getElementById('api-status-dot');
+                    if (settings.api_key && settings.api_key.trim() !== '') {
+                        apiDot.className = "status-indicator active";
+                        apiDot.title = "Gemini API Configured";
+                    } else {
+                        apiDot.className = "status-indicator inactive";
+                        apiDot.title = "Gemini Key Missing! Configure in Settings.";
+                    }
+                });
+
+            // Load counts, folders, and history logs
+            loadFolders();
+            loadStatsAndLogs();
+        }
+
+        function loadFolders() {
+            fetch('/api/folders')
+                .then(res => res.json())
+                .then(folders => {
+                    const list = document.getElementById('folders-shelf-list');
+                    list.innerHTML = '';
+                    if (folders.length === 0) {
+                        list.innerHTML = '<p class="empty-msg font-handwriting">No folders. Click "+" to create!</p>';
+                        return;
+                    }
+                    folders.forEach(f => {
+                        const row = document.createElement('div');
+                        row.className = 'folder-shelf-item';
+                        row.innerHTML = `
+                        <a href="/saved?folder_id=${f.id}" class="folder-link"><i class="fa-regular fa-folder-open"></i> ${f.name}</a>
+                        <button class="delete-folder-inline" onclick="removeFolder(${f.id}, '${f.name.replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash-can"></i></button>
+                    `;
+                        list.appendChild(row);
+                    });
+                });
+        }
+
+        function removeFolder(id, name) {
+            if (confirm(`Are you sure you want to delete the folder "${name}"? Notes inside won't be deleted, they'll be uncategorized.`)) {
+                fetch(`/api/folders/${id}`, { method: 'DELETE' })
+                    .then(res => res.json())
+                    .then(() => {
+                        loadFolders();
+                    });
+            }
+        }
+
+        function loadStatsAndLogs() {
+            fetch('/api/notes')
+                .then(res => res.json())
+                .then(notes => {
+                    document.getElementById('notes-count').innerText = notes.length;
+
+                    // Get general quiz logs to aggregate
+                    fetch('/api/quiz/history')
+                        .then(res => res.json())
+                        .then(quizzes => {
+                            document.getElementById('quizzes-count').innerText = quizzes.length;
+
+                            let avgAccVal = 0;
+                            if (quizzes.length > 0) {
+                                const sumAcc = quizzes.reduce((acc, q) => acc + q.accuracy, 0);
+                                avgAccVal = Math.round(sumAcc / quizzes.length);
+                            }
+                            document.getElementById('avg-accuracy').innerText = `${avgAccVal}%`;
+
+                            // Populate Activity Log Panel
+                            const logsList = document.getElementById('recent-activity-list');
+                            logsList.innerHTML = '';
+
+                            // Interweave notes and quizzes sorted by date
+                            let items = [];
+                            notes.slice(0, 5).forEach(n => {
+                                items.push({
+                                    type: 'note',
+                                    title: n.title,
+                                    date: new Date(n.date_created),
+                                    link: `/summary/${n.id}`,
+                                    detail: `Document Saved under folder: ${n.folder_name || 'General'}`
+                                });
+                            });
+
+                            quizzes.slice(0, 5).forEach(q => {
+                                items.push({
+                                    type: 'quiz',
+                                    title: q.note_title,
+                                    date: new Date(q.date_taken),
+                                    link: `/quiz/${q.note_id}`,
+                                    detail: `Scored ${q.score}/${q.total_questions} (Accuracy: ${q.accuracy}%, Time: ${q.time_taken}s)`
+                                });
+                            });
+
+                            // Sort descending
+                            items.sort((a, b) => b.date - a.date);
+
+                            if (items.length === 0) {
+                                logsList.innerHTML = '<p class="empty-msg font-handwriting">No recent activities found.</p>';
+                                return;
+                            }
+
+                            items.slice(0, 6).forEach(item => {
+                                const block = document.createElement('div');
+                                block.className = 'activity-item';
+
+                                const icon = item.type === 'note'
+                                    ? `<i class="fa-solid fa-file-invoice color-yellow"></i>`
+                                    : `<i class="fa-solid fa-circle-check color-pink"></i>`;
+
+                                block.innerHTML = `
+                            <div class="act-icon">${icon}</div>
+                            <div class="act-body">
+                                <a href="${item.link}"><strong>${item.title}</strong></a>
+                                <p>${item.detail}</p>
+                                <span class="act-time">${item.date.toLocaleDateString()}</span>
+                            </div>
+                        `;
+                                logsList.appendChild(block);
+                            });
+                        });
+                });
+        }
+
+        window.onload = initDashboard;
+    </script>
+</body>
+
+</html>

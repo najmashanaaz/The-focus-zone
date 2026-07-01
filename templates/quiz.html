@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Timed Assessments</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- marked JS -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body class="dashboard-body">
+    <div class="room-glow"></div>
+
+    <aside class="sidebar-desk">
+        <div class="sidebar-hdr">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="/upload" class="nav-item"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Notes</a>
+            <a href="/summary" class="nav-item"><i class="fa-solid fa-file-invoice"></i> Smart Notes</a>
+            <a href="/quiz" class="nav-item active"><i class="fa-solid fa-clock"></i> Timed Quiz</a>
+            <a href="/chat" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> AI Tutor Chat</a>
+            <a href="/saved" class="nav-item"><i class="fa-solid fa-folder-open"></i> Saved Guides</a>
+            <a href="/settings" class="nav-item"><i class="fa-solid fa-sliders"></i> Desk Settings</a>
+        </nav>
+    </aside>
+
+    <div class="workspace-main">
+        <header class="workspace-header">
+            <div class="workspace-title-row">
+                <span class="sidebar-toggle-btn"><i class="fa-solid fa-bars"></i></span>
+                <h1 class="font-handwriting" id="quiz-header-title">Timed Assessments</h1>
+            </div>
+            <div class="header-desk-accessories">
+                <!-- Session tracking clock -->
+                <div class="quiz-floating-clock hidden animate-bounce" id="countdown-timer-widget">
+                    <i class="fa-regular fa-clock"></i> <span id="timer-counter-val">10:00</span>
+                </div>
+
+                <button id="theme-toggle-btn" class="accessory-btn" title="Toggle Light/Dark Desk">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="/settings" class="accessory-profile-link">
+                    <span class="status-indicator" id="api-status-dot"></span>
+                    <i class="fa-solid fa-circle-user"></i>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="workspace-content animate-slide">
+
+            <!-- When NO study note is available / loaded -->
+            <div class="no-selection-container paper-item text-center" id="empty-note-state">
+                <i class="fa-solid fa-circle-question icon-open-page color-blue"></i>
+                <h2 class="font-handwriting">No Assessment Notes Logged</h2>
+                <p>Quizzes are compiled directly from uploaded documents. Please specify notes from Saved Guides or
+                    write/upload new materials.</p>
+                <div class="action-btn-set">
+                    <a href="/upload" class="btn btn-primary btn-desk-card"><i class="fa-solid fa-plus"></i> Import
+                        Assessment File</a>
+                    <a href="/saved" class="btn btn-secondary btn-desk-card"><i class="fa-solid fa-folder-open"></i>
+                        Search Saved Notes</a>
+                </div>
+            </div>
+
+            <!-- Quiz Settings / Setup Phase -->
+            <div class="quiz-setup-panel paper-item hidden" id="quiz-setup-view">
+                <h2 class="font-handwriting"><i class="fa-solid fa-sliders"></i> Assessment Parameters Settings</h2>
+                <p>Configure details below. Gemini will read your study notes to craft challenging questions.</p>
+
+                <div class="quiz-setup-grid">
+                    <!-- Column 1 -->
+                    <div class="form-group-desk">
+                        <label for="quiz-question-count"><i class="fa-solid fa-hashtag"></i> Number of Questions</label>
+                        <select id="quiz-question-count" class="select-accessory">
+                            <option value="5">5 Questions (Quick Review)</option>
+                            <option value="10" selected>10 Questions (Standard)</option>
+                            <option value="15">15 Questions (Focused)</option>
+                            <option value="20">20 Questions (Heavy Practice)</option>
+                            <option value="custom">Custom count...</option>
+                        </select>
+                        <input type="number" id="custom-questions" class="input-accessory hidden"
+                            placeholder="Enter count..." min="1" max="50">
+                    </div>
+
+                    <!-- Column 2 -->
+                    <div class="form-group-desk">
+                        <label for="quiz-level"><i class="fa-solid fa-signal"></i> Difficulty Level</label>
+                        <select id="quiz-level" class="select-accessory">
+                            <option value="Easy">Easy (Core concepts check)</option>
+                            <option value="Medium" selected>Medium (Standard level conceptual)</option>
+                            <option value="Hard">Hard (In-depth analysis check)</option>
+                        </select>
+                    </div>
+
+                    <!-- Column 3 -->
+                    <div class="form-group-desk">
+                        <label for="quiz-timer-select"><i class="fa-regular fa-clock"></i> Quiz Counter Timer</label>
+                        <select id="quiz-timer-select" class="select-accessory">
+                            <option value="5">5 Minutes</option>
+                            <option value="10" selected>10 Minutes</option>
+                            <option value="15">15 Minutes</option>
+                            <option value="30">30 Minutes</option>
+                            <option value="custom">Custom (minutes)...</option>
+                        </select>
+                        <input type="number" id="custom-timer" class="input-accessory hidden"
+                            placeholder="Enter minutes..." min="1" max="180">
+                    </div>
+                </div>
+
+                <div class="action-btn-set mt-15 text-center">
+                    <button class="btn btn-primary btn-desk-card" id="start-evaluation-btn">
+                        <i class="fa-solid fa-hourglass-start animate-bounce"></i> Compile Quiz & Start Timer
+                    </button>
+                    <a id="back-to-summary-link" href="#" class="btn btn-secondary btn-desk-card">
+                        <i class="fa-solid fa-circle-arrow-left"></i> Return to Summaries
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quiz Running: Cozy notebook paper showing questions -->
+            <div class="ruled-notebook-paper quiz-running-bin hidden" id="quiz-active-view">
+                <span class="notebook-ring-spiral"></span>
+                <div class="paper-header">
+                    <div class="red-margin-line"></div>
+                    <div class="header-lines-container">
+                        <span class="date-stamp" id="q-counter-title">Question 1 of 10</span>
+                        <span class="subject-stamp" id="q-timer-title">Time remaining: 10:00</span>
+                    </div>
+                </div>
+
+                <div class="paper-content">
+                    <div class="content-left-gutter"></div>
+
+                    <div class="main-subject-content">
+                        <!-- Heading of Question -->
+                        <h2 class="font-handwriting q-text-header" id="question-prompt-lbl">Fetching Question Prompt...
+                        </h2>
+
+                        <!-- 4 choices list -->
+                        <div class="choices-selection-list" id="choices-container">
+                            <!-- Populated with click triggers -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer notebook page indicators -->
+                <div class="quiz-controls-paper-footer">
+                    <button class="btn btn-secondary btn-desk-card" id="q-prev-btn"><i
+                            class="fa-solid fa-chevron-left"></i> Back</button>
+                    <button class="btn btn-secondary btn-desk-card" id="q-next-btn">Next <i
+                            class="fa-solid fa-chevron-right"></i></button>
+                    <button class="btn btn-primary btn-desk-card" id="q-submit-btn"><i
+                            class="fa-solid fa-clipboard-check"></i> Submit Audit</button>
+                </div>
+            </div>
+
+            <!-- Assessment Results Panel: Analysis reviews -->
+            <div class="assessment-results-view hidden" id="quiz-results-view">
+
+                <!-- Cozy wood plank summary board -->
+                <div class="results-board-summary paper-item color-beige text-center">
+                    <span class="sticker-pin"></span>
+                    <h2 class="font-handwriting"><i class="fa-solid fa-trophy color-yellow"></i> Assessment Score Board
+                    </h2>
+
+                    <div class="scoreboard-metrics-grid">
+                        <div class="metric-score-card">
+                            <label>Scored</label>
+                            <h3 id="result-score-txt">0 / 0</h3>
+                        </div>
+                        <div class="metric-score-card">
+                            <label>Accuracy</label>
+                            <h3 id="result-acc-txt">0%</h3>
+                        </div>
+                        <div class="metric-score-card">
+                            <label>Time Spent</label>
+                            <h3 id="result-time-txt">0s</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split layout: Detailed Correction Review & Gemini AI Performance suggestions -->
+                <div class="results-report-split mt-20">
+
+                    <!-- Correction details sheet -->
+                    <div class="corrections-review-sheet paper-item">
+                        <h3 class="font-handwriting"><i class="fa-solid fa-circle-exclamation"></i> Correction Review
+                            Key</h3>
+                        <div class="corrections-list-container" id="corrections-box">
+                            <!-- Populated list of questions, answers, and correct statuses -->
+                        </div>
+                    </div>
+
+                    <!-- Gemini AI Coach Suggestions -->
+                    <div class="ruled-notebook-paper coaching-advice-sheet">
+                        <span class="notebook-ring-spiral"></span>
+                        <div class="paper-header">
+                            <div class="red-margin-line"></div>
+                            <div class="header-lines-container">
+                                <span class="date-stamp">Coach Feedback</span>
+                                <span class="subject-stamp">Revision Strategy</span>
+                            </div>
+                        </div>
+                        <div class="paper-content">
+                            <div class="content-left-gutter"></div>
+                            <div class="main-subject-content">
+                                <h3 class="font-handwriting notebook-content-title"><i
+                                        class="fa-solid fa-wand-magic-sparkles color-pink"></i> Coach Performance
+                                    Analysis</h3>
+                                <div class="notebook-ruled-body" id="academic-feedback-coach">
+                                    <div class="text-center font-handwriting">
+                                        <i class="fa-solid fa-spinner fa-spin"></i> Writing study review plan...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="action-btn-set mt-20 text-center">
+                    <button class="btn btn-primary btn-desk-card" onclick="location.reload();"><i
+                            class="fa-solid fa-rotate-left"></i> Retake Practice Quiz</button>
+                    <a id="results-back-summary-btn" href="#" class="btn btn-secondary btn-desk-card"><i
+                            class="fa-solid fa-file-invoice"></i> Back to summaries</a>
+                </div>
+            </div>
+
+            <!-- Loader Cup overlay -->
+            <div class="processing-loader-overlay hidden" id="quiz-builder-spinner">
+                <div class="loader-desk-cup">
+                    <div class="steam"></div>
+                    <div class="cup"><i class="fa-solid fa-mug-hot"></i></div>
+                </div>
+                <h4 class="font-handwriting">Gemini is compiling questions...</h4>
+                <p>Reading study notes to form customized evaluations</p>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Active Note ID injection -->
+    <input type="hidden" id="active-selected-note-id" value="{{ note_id or '' }}">
+
+    <script>
+        // Theme configs
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') iconInput.className = "fa-solid fa-sun";
+
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            });
+        });
+
+        // Toggle side menu on mobile
+        document.querySelector('.sidebar-toggle-btn').addEventListener('click', () => {
+            document.querySelector('.sidebar-desk').classList.toggle('active');
+        });
+
+        // API Indicator
+        fetch('/api/settings')
+            .then(res => res.json())
+            .then(settings => {
+                const apiDot = document.getElementById('api-status-dot');
+                if (settings.api_key && settings.api_key.trim() !== '') {
+                    apiDot.className = "status-indicator active";
+                } else {
+                    apiDot.className = "status-indicator inactive";
+                }
+            });
+
+        // Toggle custom input fields in Settings
+        document.getElementById('quiz-question-count').addEventListener('change', (e) => {
+            document.getElementById('custom-questions').classList.toggle('hidden', e.target.value !== 'custom');
+        });
+        document.getElementById('quiz-timer-select').addEventListener('change', (e) => {
+            document.getElementById('custom-timer').classList.toggle('hidden', e.target.value !== 'custom');
+        });
+
+        // Active State variables
+        const noteId = document.getElementById('active-selected-note-id').value;
+        let originalNoteData = null;
+        let quizQuestions = [];
+        let studentAnswers = []; // Indexes representing selected indices 0-3
+        let currentQuestionIndex = 0;
+
+        let quizTimerInterval = null;
+        let totalTimeLimitSeconds = 0;
+        let elapsedTimerSeconds = 0;
+
+        function initPage() {
+            if (!noteId) {
+                document.getElementById('empty-note-state').classList.remove('hidden');
+                document.getElementById('quiz-setup-view').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('empty-note-state').classList.add('hidden');
+            document.getElementById('quiz-setup-view').classList.remove('hidden');
+            document.getElementById('back-to-summary-link').href = `/summary/${noteId}`;
+            document.getElementById('results-back-summary-btn').href = `/summary/${noteId}`;
+
+            // Load note data
+            fetch(`/api/notes/${noteId}`)
+                .then(res => res.json())
+                .then(note => {
+                    if (note.error) {
+                        alert("Error loading assessment notes.");
+                        return;
+                    }
+                    originalNoteData = note;
+                    document.getElementById('quiz-header-title').innerText = `Assessment: ${note.title}`;
+                });
+
+            // Load default assessment configs from Settings
+            fetch('/api/settings')
+                .then(res => res.json())
+                .then(settings => {
+                    if (settings.quiz_timer) {
+                        const timerSelect = document.getElementById('quiz-timer-select');
+                        const configMin = settings.quiz_timer;
+                        if (['5', '10', '15', '30'].includes(configMin)) {
+                            timerSelect.value = configMin;
+                        } else {
+                            timerSelect.value = 'custom';
+                            const customInput = document.getElementById('custom-timer');
+                            customInput.classList.remove('hidden');
+                            customInput.value = configMin;
+                        }
+                    }
+                });
+        }
+
+        // Click Start compile quiz questions
+        document.getElementById('start-evaluation-btn').addEventListener('click', () => {
+            const countSelect = document.getElementById('quiz-question-count').value;
+            const diffSelect = document.getElementById('quiz-level').value;
+            const timerSelect = document.getElementById('quiz-timer-select').value;
+
+            let numQuestions = 10;
+            if (countSelect === 'custom') {
+                numQuestions = parseInt(document.getElementById('custom-questions').value) || 10;
+            } else {
+                numQuestions = parseInt(countSelect);
+            }
+
+            let timerMinutes = 10;
+            if (timerSelect === 'custom') {
+                timerMinutes = parseInt(document.getElementById('custom-timer').value) || 10;
+            } else {
+                timerMinutes = parseInt(timerSelect);
+            }
+
+            // Lock configs and compile questions
+            const spinner = document.getElementById('quiz-builder-spinner');
+            spinner.classList.remove('hidden');
+
+            fetch('/api/quiz/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    note_id: parseInt(noteId),
+                    count: numQuestions,
+                    difficulty: diffSelect
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    spinner.classList.add('hidden');
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        quizQuestions = data.questions;
+                        studentAnswers = new Array(quizQuestions.length).fill(null);
+                        currentQuestionIndex = 0;
+
+                        // Show active quiz window
+                        document.getElementById('quiz-setup-view').classList.add('hidden');
+                        document.getElementById('quiz-active-view').classList.remove('hidden');
+
+                        // Start Timer
+                        totalTimeLimitSeconds = timerMinutes * 60;
+                        elapsedTimerSeconds = 0;
+                        document.getElementById('countdown-timer-widget').classList.remove('hidden');
+
+                        renderActiveQuestion();
+                        runTimerCountdown();
+                    }
+                })
+                .catch(err => {
+                    spinner.classList.add('hidden');
+                    alert("Network error creating quiz questions.");
+                    console.error(err);
+                });
+        });
+
+        // Set ticking down
+        function runTimerCountdown() {
+            function updateClockText() {
+                const rem = totalTimeLimitSeconds - elapsedTimerSeconds;
+                if (rem <= 0) {
+                    clearInterval(quizTimerInterval);
+                    alert("Times up! Auto-submitting card answers...");
+                    submitQuizAnswers();
+                    return;
+                }
+
+                const mins = Math.floor(rem / 60);
+                const secs = rem % 60;
+
+                const paddedSec = secs < 10 ? '0' + secs : secs;
+                const paddedMin = mins < 10 ? '0' + mins : mins;
+
+                const timeString = `${paddedMin}:${paddedSec}`;
+                document.getElementById('timer-counter-val').innerText = timeString;
+                document.getElementById('q-timer-title').innerText = `Time remaining: ${timeString}`;
+
+                // Highlight red if under 60 seconds
+                const clockWidget = document.getElementById('countdown-timer-widget');
+                if (rem <= 60) {
+                    clockWidget.classList.add('time-warning');
+                } else {
+                    clockWidget.classList.remove('time-warning');
+                }
+            }
+
+            updateClockText();
+            quizTimerInterval = setInterval(() => {
+                elapsedTimerSeconds++;
+                updateClockText();
+            }, 1000);
+        }
+
+        function renderActiveQuestion() {
+            if (quizQuestions.length === 0) return;
+
+            const q = quizQuestions[currentQuestionIndex];
+
+            // Set labels
+            document.getElementById('q-counter-title').innerText = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+            document.getElementById('question-prompt-lbl').innerText = q.question;
+
+            // Populate choices
+            const choiceBox = document.getElementById('choices-container');
+            choiceBox.innerHTML = '';
+
+            q.choices.forEach((choice, idx) => {
+                const button = document.createElement('button');
+                button.className = 'choice-item-card';
+                if (studentAnswers[currentQuestionIndex] === idx) {
+                    button.classList.add('selected');
+                }
+
+                // letter markers: A, B, C, D
+                const letter = String.fromCharCode(65 + idx);
+                button.innerHTML = `
+                    <span class="choice-letter-badge">${letter}</span>
+                    <span class="choice-text-lbl">${choice}</span>
+                `;
+
+                button.addEventListener('click', () => {
+                    studentAnswers[currentQuestionIndex] = idx;
+                    // re-draw choices to update selected states
+                    document.querySelectorAll('.choice-item-card').forEach(itm => itm.classList.remove('selected'));
+                    button.classList.add('selected');
+                });
+
+                choiceBox.appendChild(button);
+            });
+
+            // Adjust navigation page button controls
+            document.getElementById('q-prev-btn').disabled = (currentQuestionIndex === 0);
+
+            const isLast = (currentQuestionIndex === quizQuestions.length - 1);
+            document.getElementById('q-next-btn').style.display = isLast ? 'none' : 'inline-block';
+            document.getElementById('q-submit-btn').style.display = isLast ? 'inline-block' : 'none';
+        }
+
+        // Nav click handlers
+        document.getElementById('q-prev-btn').addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderActiveQuestion();
+            }
+        });
+        document.getElementById('q-next-btn').addEventListener('click', () => {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderActiveQuestion();
+            }
+        });
+
+        document.getElementById('q-submit-btn').addEventListener('click', () => {
+            // Check if any unanswered question present
+            const unans = studentAnswers.filter(a => a === null).length;
+            if (unans > 0) {
+                if (!confirm(`You have left ${unans} questions unanswered. Do you want to submit anyway?`)) {
+                    return;
+                }
+            }
+            submitQuizAnswers();
+        });
+
+        // Submit
+        function submitQuizAnswers() {
+            clearInterval(quizTimerInterval);
+            document.getElementById('countdown-timer-widget').classList.add('hidden');
+            document.getElementById('quiz-active-view').classList.add('hidden');
+            document.getElementById('quiz-results-view').classList.remove('hidden');
+
+            let score = 0;
+            quizQuestions.forEach((q, idx) => {
+                const sAnsIdx = studentAnswers[idx];
+                const cleanCorrect = q.correct_answer.trim();
+
+                // Compare student selected choice string with correct answer string
+                if (sAnsIdx !== null && sAnsIdx !== undefined) {
+                    const studentChoseString = q.choices[sAnsIdx].trim();
+                    if (studentChoseString === cleanCorrect) {
+                        score++;
+                    }
+                }
+            });
+
+            const total = quizQuestions.length;
+            const accuracy = Math.round((score / total) * 100) || 0;
+            const timeTaken = elapsedTimerSeconds;
+
+            // Update stats layout
+            document.getElementById('result-score-txt').innerText = `${score} / ${total}`;
+            document.getElementById('result-acc-txt').innerText = `${accuracy}%`;
+            document.getElementById('result-time-txt').innerText = `${timeTaken}s`;
+
+            // Draw corrections review list
+            const corrBox = document.getElementById('corrections-box');
+            corrBox.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const sAnsIdx = studentAnswers[idx];
+                const isSelected = (sAnsIdx !== null);
+                const sAnsStr = isSelected ? q.choices[sAnsIdx] : "None Selected";
+                const isCorrect = isSelected && (sAnsStr.trim() === q.correct_answer.trim());
+
+                const item = document.createElement('div');
+                item.className = isCorrect ? 'correction-item correct-ans' : 'correction-item wrong-ans';
+
+                const statusBadge = isCorrect
+                    ? `<span class="answer-badge-status status-correct"><i class="fa-solid fa-circle-check"></i> Correct</span>`
+                    : `<span class="answer-badge-status status-wrong"><i class="fa-solid fa-circle-xmark"></i> Incorrect</span>`;
+
+                item.innerHTML = `
+                    <div class="correction-hdr">
+                        <span class="corr-index">Question ${idx + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <div class="corr-q font-bold">${q.question}</div>
+                    
+                    <div class="corr-answers-sec">
+                        <div class="corr-ans-line"><strong>Your Answer:</strong> ${sAnsStr}</div>
+                        <div class="corr-ans-line"><strong>Correct Answer:</strong> ${q.correct_answer}</div>
+                    </div>
+                    <div class="corr-explanation">
+                        <strong>Explanation:</strong> ${q.explanation}
+                    </div>
+                `;
+                corrBox.appendChild(item);
+            });
+
+            // Save results to SQLite via API which triggers coaching analysis
+            fetch('/api/quiz/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    note_id: parseInt(noteId),
+                    score: score,
+                    total: total,
+                    accuracy: accuracy,
+                    time_taken: timeTaken,
+                    quiz_content: JSON.stringify(quizQuestions)
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    const coachArea = document.getElementById('academic-feedback-coach');
+                    if (data.error) {
+                        coachArea.innerHTML = `<p class="color-pink font-bold text-center">Failed to load coach feedback: ${data.error}</p>`;
+                    } else {
+                        coachArea.innerHTML = marked.parse(data.feedback);
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('academic-feedback-coach').innerHTML = `<p class="color-pink font-bold text-center">Network Error.</p>`;
+                    console.error(err);
+                });
+        }
+
+        window.onload = initPage;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Focus Zone - Study Smarter, Not Harder</title>
+    <!-- Google Fonts for handwriting styles, Fallback for Moon Flower & Bora Bora -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Playpen+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="landing-body">
+    <!-- Cozy ambient study room light background element -->
+    <div class="room-glow"></div>
+    
+    <!-- Floating Cozy props background elements -->
+    <div class="floating-props">
+        <div class="prop prop-book-1"><i class="fa-solid fa-book-open"></i></div>
+        <div class="prop prop-pencil"><i class="fa-solid fa-pencil"></i></div>
+        <div class="prop prop-sticky-blue"><div class="sticky-note-mini color-blue">Study</div></div>
+        <div class="prop prop-sticky-pink"><div class="sticky-note-mini color-pink">Verify</div></div>
+        <div class="prop prop-book-2"><i class="fa-solid fa-book"></i></div>
+        <div class="prop prop-clip"><i class="fa-solid fa-paperclip"></i></div>
+        <div class="prop prop-mug"><i class="fa-solid fa-mug-hot"></i></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="landing-header">
+        <div class="logo">
+            <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+            <span class="product-name font-handwriting">The Focus Zone</span>
+        </div>
+        <div class="theme-nav-toggle">
+            <button id="theme-toggle-btn" class="theme-btn" title="Toggle Light/Dark Desk">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Desk Main Container -->
+    <main class="hero-container">
+        <!-- The Digital Study Notebook Wrapper -->
+        <div class="notebook-cover-wrapper animate-page-open">
+            <div class="notebook-spine"></div>
+            <div class="notebook-pages">
+                <!-- Ruled page content -->
+                <div class="ruled-page landing-page-card">
+                    <div class="paper-header">
+                        <div class="red-margin-line"></div>
+                        <div class="header-lines-container">
+                            <span class="date-stamp" id="current-date-display">June 29, 2026</span>
+                            <span class="subject-stamp">Class Notes: #1</span>
+                        </div>
+                    </div>
+                    
+                    <div class="paper-content">
+                        <!-- Red margins padding simulation -->
+                        <div class="content-left-gutter"></div>
+                        
+                        <div class="main-subject-content">
+                            <h1 class="hero-title font-handwriting animate-fade">Study Smarter, Not Harder.</h1>
+                            
+                            <p class="hero-subtitle animate-slide">
+                                Upload your study notes (PDF, DOCX, Images, or Text) and let AI transform them into summaries, 
+                                interactive flashcards, timed quizzes, and simplified adolescent translations.
+                            </p>
+                            
+                            <div class="paper-bullet-notes">
+                                <div class="bullet-item"><i class="fa-solid fa-star color-yellow"></i> <span>Custom study summaries in 3 difficulty lengths.</span></div>
+                                <div class="bullet-item"><i class="fa-solid fa-star color-pink"></i> <span>"Explain Like I'm 10" with simple examples & analogies.</span></div>
+                                <div class="bullet-item"><i class="fa-solid fa-star color-blue"></i> <span>Auto-generated multiple choice timed quizzes.</span></div>
+                                <div class="bullet-item"><i class="fa-solid fa-star color-yellow"></i> <span>Interactive Cozy AI Tutor companion interface.</span></div>
+                            </div>
+                            
+                            <!-- Action Desk Pins -->
+                            <div class="landing-actions">
+                                <a href="/dashboard" class="btn btn-primary btn-desk-card animate-bounce">
+                                    <i class="fa-solid fa-circle-play"></i> Get Started
+                                </a>
+                                <a href="#learn-more" class="btn btn-secondary btn-desk-card" id="btn-learn-more">
+                                    <i class="fa-solid fa-circle-info"></i> Learn More
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Details Section structured like a wooden board beneath the desk -->
+    <section id="learn-more" class="desk-bottom-details">
+        <div class="section-title">
+            <h2 class="font-handwriting">Desk Tools Inside The Focus Zone</h2>
+        </div>
+        <div class="tools-grid">
+            <div class="tool-card paper-item tilt-left">
+                <div class="tool-icon color-yellow"><i class="fa-solid fa-file-invoice"></i></div>
+                <h3 class="font-handwriting">Smart Summaries</h3>
+                <p>Compile scattered textbooks, documents, or photos into clear revision lists, formulas, definitions, and dates sheets.</p>
+            </div>
+            
+            <div class="tool-card paper-item tilt-right">
+                <div class="tool-icon color-pink"><i class="fa-solid fa-graduation-cap"></i></div>
+                <h3 class="font-handwriting">Explain like I'm 10</h3>
+                <p>Break down highly complex physics formulas, code structures, or historical events into friendly stories with emojis!</p>
+            </div>
+            
+            <div class="tool-card paper-item tilt-left">
+                <div class="tool-icon color-blue"><i class="fa-solid fa-clone"></i></div>
+                <h3 class="font-handwriting">Cozy Flashcards</h3>
+                <p>Test your active recall with beautiful paper-flipping flashcards. Store key answers directly and review later.</p>
+            </div>
+            
+            <div class="tool-card paper-item tilt-right">
+                <div class="tool-icon color-yellow"><i class="fa-solid fa-clock"></i></div>
+                <h3 class="font-handwriting">Evaluation Quizzes</h3>
+                <p>Set custom MCQ counts, difficulty parameters, and timers. Experience auto-submissions and in-depth AI progress reviews.</p>
+            </div>
+        </div>
+        
+        <div class="footer-note font-handwriting">
+             Created for Students. Built with AI. The Focus Zone.
+        </div>
+    </section>
+
+    <!-- Footer script references -->
+    <script>
+        // Simple landing logic
+        document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+        });
+
+        // Smooth scroll
+        document.getElementById('btn-learn-more').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelector('#learn-more').scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // Universal theme settings sync
+        const activeTheme = localStorage.getItem('focus-zone-theme') || 'light';
+        document.body.setAttribute('data-theme', activeTheme);
+        const iconInput = document.querySelector('#theme-toggle-btn i');
+        if (activeTheme === 'dark') {
+            iconInput.className = "fa-solid fa-sun";
+        }
+        
+        document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('focus-zone-theme', nextTheme);
+            iconInput.className = nextTheme === 'light' ? "fa-solid fa-moon" : "fa-solid fa-sun";
+            
+            // Sync with backend API
+            fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme: nextTheme })
+            }).catch(err => console.log('sync error:', err));
+        });
+    </script>
+</body>
+</html>
